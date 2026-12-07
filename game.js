@@ -2,15 +2,42 @@ import {puzzleStarted, puzzleSolved, trafficType} from './game-usage.js?v=4';
 import {startCubeMetrics} from './cube-metrics.js';
 import {makePuzzle} from './puzzle.js?v=3';
 import {createIsometric} from './isometric.js?v=4';
+import {createScore, POINTS_PER_SOLVE} from './points.js';
 
 const metrics = startCubeMetrics(trafficType);
 let board = document.getElementById('board');
 const choices = document.getElementById('answer-choices');
 const feedback = document.getElementById('feedback');
+const scoreTotal = document.getElementById('score-total');
+const score = createScore();
+score.subscribe(total => { scoreTotal.textContent = total.toLocaleString('en-US'); });
 const buttons = [...document.querySelectorAll('[data-level]')];
 let level = 4, puzzle = makePuzzle(level), view;
 
 let solved = false;
+
+function celebrate(cubes) {
+  const message = document.createElement('span');
+  message.className = 'win-copy';
+  const title = document.createElement('strong');
+  title.textContent = 'You nailed it!';
+  const detail = document.createElement('span');
+  detail.textContent = 'Exactly ' + cubes + ' cubes.';
+  message.append(title, detail);
+
+  const award = document.createElement('strong');
+  award.className = 'win-award';
+  award.textContent = '+' + POINTS_PER_SOLVE + ' points';
+  const confetti = document.createElement('span');
+  confetti.className = 'win-confetti';
+  confetti.setAttribute('aria-hidden', 'true');
+  for (let piece = 0; piece < 12; piece++) {
+    confetti.append(document.createElement('i'));
+  }
+  feedback.dataset.result = 'right';
+  feedback.replaceChildren(message, award, confetti);
+  void score.add();
+}
 
 function checkAnswer(button, value) {
   if (solved || button.getAttribute('aria-disabled') === 'true') return;
@@ -18,8 +45,7 @@ function checkAnswer(button, value) {
     solved = true;
     button.dataset.result = 'right';
     for (const choice of choices.children) choice.setAttribute('aria-disabled', 'true');
-    feedback.dataset.result = 'right';
-    feedback.textContent = '✓ Correct! There are ' + value + ' cubes.';
+    celebrate(value);
     metrics.answer(true);
     puzzleSolved(puzzle.size);
   } else {

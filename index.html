@@ -7,9 +7,9 @@
   <meta name="theme-color" content="#0b1929">
   <meta name="description" content="Rotate a stack of cubes, count every layer, and check your answer. Choose from four difficulty levels.">
   <title>Cube Count 3D | English for Noar</title>
-  <link rel="stylesheet" href="./game.css?v=4">
+  <link rel="stylesheet" href="./game.css?v=5">
   <script src="./rating.js" defer></script>
-  <script type="module" src="./game.js?v=4"></script>
+  <script type="module" src="./game.js?v=5"></script>
 </head>
 <body>
   <main class="shell">
@@ -36,7 +36,10 @@
       </section>
       <section class="answer" aria-labelledby="puzzle-question">
         <div class="prompt">
-          <h2 id="puzzle-question">How many cubes are there?</h2>
+          <div class="prompt-heading">
+            <h2 id="puzzle-question">How many cubes are there?</h2>
+            <span class="score">Points <strong id="score-total">0</strong></span>
+          </div>
           <p>Each column is solid. Count the hidden cubes, then choose an answer.</p>
         </div>
         <div id="answer-choices" role="group" aria-labelledby="puzzle-question"></div>
