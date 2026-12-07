@@ -1,7 +1,7 @@
 import * as THREE from './three.module.min.js';
 import { OrbitControls } from './OrbitControls.js';
 
-export function createScene(board, context) {
+export function createScene(board, context, onRotation) {
   const renderer = new THREE.WebGLRenderer({canvas: board, context, antialias: true, alpha: true, powerPreference: 'low-power'});
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
   renderer.shadowMap.enabled = true;
@@ -41,6 +41,15 @@ export function createScene(board, context) {
     });
   }
   controls.addEventListener('change', paintFrame);
+  let gesture = null;
+  controls.addEventListener('start', () => {
+    gesture ??= [controls.getAzimuthalAngle(), controls.getPolarAngle()];
+  });
+  controls.addEventListener('end', () => {
+    if (gesture && (Math.abs(controls.getAzimuthalAngle() - gesture[0]) > .003 ||
+                    Math.abs(controls.getPolarAngle() - gesture[1]) > .003)) onRotation();
+    gesture = null;
+  });
 
   function reset() {
     const halfHeight = THREE.MathUtils.degToRad(camera.fov / 2);

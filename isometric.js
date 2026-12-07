@@ -1,8 +1,9 @@
 // Draw the same solid stacks when WebGL is unavailable. Rotation exposes the back columns.
-export function createIsometric(board) {
+export function createIsometric(board, onRotation) {
   const context = board.getContext('2d');
   const pointers = new Map();
   let cubes = [], angle = Math.PI / 4, zoom = 1, scheduled = false;
+  let dragDistance = 0;
   const pitch = .52, vertical = Math.sqrt(1 - pitch * pitch);
 
   function draw() {
@@ -60,6 +61,7 @@ export function createIsometric(board) {
   }
   function scaleBy(factor) { zoom = Math.min(2.5, Math.max(.55, zoom * factor)); }
   board.addEventListener('pointerdown', event => {
+    if (!pointers.size) dragDistance = 0;
     pointers.set(event.pointerId, [event.clientX, event.clientY]);
     board.setPointerCapture(event.pointerId);
   });
@@ -69,11 +71,16 @@ export function createIsometric(board) {
     const previous = pointers.size === 2 ? separation() : 0;
     pointers.set(event.pointerId, [event.clientX, event.clientY]);
     if (previous > 0) scaleBy(separation() / previous);
-    else if (pointers.size === 1) angle -= (event.clientX - old[0]) * .012;
+    else if (pointers.size === 1) {
+      dragDistance += Math.abs(event.clientX - old[0]);
+      angle -= (event.clientX - old[0]) * .012;
+    }
     redraw();
   });
   for (const eventName of ['pointerup','pointercancel','lostpointercapture']) {
-    board.addEventListener(eventName, e => pointers.delete(e.pointerId));
+    board.addEventListener(eventName, e => {
+      if (pointers.delete(e.pointerId) && !pointers.size && dragDistance >= 2) onRotation();
+    });
   }
   board.addEventListener('wheel', event => {
     event.preventDefault();

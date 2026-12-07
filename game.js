@@ -1,7 +1,9 @@
-import {puzzleStarted, puzzleSolved} from './game-usage.js';
+import {puzzleStarted, puzzleSolved, trafficType} from './game-usage.js?v=4';
+import {startCubeMetrics} from './cube-metrics.js';
 import {makePuzzle} from './puzzle.js?v=3';
-import {createIsometric} from './isometric.js';
+import {createIsometric} from './isometric.js?v=4';
 
+const metrics = startCubeMetrics(trafficType);
 let board = document.getElementById('board');
 const choices = document.getElementById('answer-choices');
 const feedback = document.getElementById('feedback');
@@ -18,8 +20,10 @@ function checkAnswer(button, value) {
     for (const choice of choices.children) choice.setAttribute('aria-disabled', 'true');
     feedback.dataset.result = 'right';
     feedback.textContent = '✓ Correct! There are ' + value + ' cubes.';
+    metrics.answer(true);
     puzzleSolved(puzzle.size);
   } else {
+    metrics.answer(false);
     button.dataset.result = 'retry';
     button.setAttribute('aria-disabled', 'true');
     feedback.dataset.result = 'retry';
@@ -41,6 +45,7 @@ function presentPuzzle() {
     return button;
   });
   choices.replaceChildren(...answers);
+  metrics.present(puzzle.size);
   puzzleStarted(puzzle.size);
 }
 
@@ -54,7 +59,11 @@ buttons.forEach(button => button.addEventListener('click', () => {
   newPuzzle();
 }));
 document.getElementById('new-btn').addEventListener('click', newPuzzle);
-document.getElementById('reset-cam-btn').addEventListener('click', () => view?.reset());
+document.getElementById('reset-cam-btn').addEventListener('click', () => {
+  if (!view) return;
+  view.reset();
+  metrics.reset();
+});
 
 async function start() {
   try {
@@ -62,20 +71,21 @@ async function start() {
     const attributes = {alpha:true, antialias:true, depth:true, powerPreference:'low-power'};
     const gl = board.getContext('webgl2', attributes) || board.getContext('webgl', attributes);
     if (!gl) throw new Error('WebGL unavailable');
-    const {createScene} = await import('./scene.js');
-    view = createScene(board, gl);
+    const {createScene} = await import('./scene.js?v=4');
+    view = createScene(board, gl, metrics.rotate);
   } catch {
     // A canvas which already acquired WebGL cannot change to a 2D context.
     const replacement = board.cloneNode(false);
     board.replaceWith(replacement);
     board = replacement;
-    view = createIsometric(board);
+    view = createIsometric(board, metrics.rotate);
   }
   presentPuzzle();
   board.addEventListener('keydown', event => {
     if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
       event.preventDefault();
       view.turn(event.key === 'ArrowLeft' ? -1 : 1);
+      if (!event.repeat) metrics.rotate();
     }
   });
   if (typeof ResizeObserver === 'function') {

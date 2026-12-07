@@ -1,3 +1,5 @@
+import {cubeTrafficType} from './cube-session.js';
+
 // Use the same tab-scoped session as the other activities on this site.
 function getVisitId() {
   const key = 'efn-visit-id-v1';
@@ -14,14 +16,8 @@ function getVisitId() {
   }
 }
 
-function isDeveloper() {
-  if (navigator.webdriver || new URLSearchParams(location.search).get('efn_dev') === '1') return true;
-  try { return localStorage.getItem('efn-traffic-role-v1') === 'developer'; }
-  catch { return false; }
-}
-
 const visitId = getVisitId();
-const trafficType = isDeveloper() ? 'developer' : 'visitor';
+export const trafficType = cubeTrafficType(window);
 const levels = {3: 'Easy', 4: 'Medium', 5: 'Hard', 7: 'Expert'};
 
 function send(event, context = {}) {
