@@ -7,9 +7,9 @@
   <meta name="theme-color" content="#0b1929">
   <meta name="description" content="Rotate a stack of cubes, count every layer, and check your answer. Choose from four difficulty levels.">
   <title>Cube Count 3D | English for Noar</title>
-  <link rel="stylesheet" href="./game.css?v=5">
+  <link rel="stylesheet" href="./game.css?v=6">
   <script src="./rating.js" defer></script>
-  <script type="module" src="./game.js?v=5"></script>
+  <script type="module" src="./game.js?v=6"></script>
 </head>
 <body>
   <main class="shell">
@@ -29,6 +29,7 @@
       </div>
       <section class="arena" aria-label="Puzzle view">
         <canvas id="board" tabindex="0" role="img" aria-label="A rotatable stack of solid cube columns. Drag or use the left and right arrow keys to rotate."></canvas>
+        <div class="gold-shower" aria-hidden="true"></div>
         <div class="view-tools">
           <span class="gesture">Drag to rotate · Pinch to zoom</span>
           <button type="button" class="subtle" id="reset-cam-btn">Reset view</button>
@@ -43,6 +44,13 @@
           <p>Each column is solid. Count the hidden cubes, then choose an answer.</p>
         </div>
         <div id="answer-choices" role="group" aria-labelledby="puzzle-question"></div>
+        <div class="win-panel" id="win-panel" hidden>
+          <div class="win-summary" id="win-summary" role="status" aria-atomic="true">
+            <strong class="win-title">Golden Buzzer!</strong>
+            <span class="win-detail">Exactly <span id="win-count"></span> cubes. <strong class="win-award" id="win-award"></strong></span>
+          </div>
+          <button class="gold-buzzer" id="next-puzzle" type="button" aria-describedby="win-summary">Next puzzle</button>
+        </div>
         <div id="feedback" role="status" aria-live="polite" aria-atomic="true"></div>
       </section>
       <footer class="rating">

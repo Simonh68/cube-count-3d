@@ -8,6 +8,12 @@ const metrics = startCubeMetrics(trafficType);
 let board = document.getElementById('board');
 const choices = document.getElementById('answer-choices');
 const feedback = document.getElementById('feedback');
+const arena = document.querySelector('.arena');
+const shower = arena.querySelector('.gold-shower');
+const winPanel = document.getElementById('win-panel');
+const nextButton = document.getElementById('next-puzzle');
+const winCount = document.getElementById('win-count');
+document.getElementById('win-award').textContent = '+' + POINTS_PER_SOLVE + ' points';
 const scoreTotal = document.getElementById('score-total');
 const score = createScore();
 score.subscribe(total => { scoreTotal.textContent = total.toLocaleString('en-US'); });
@@ -17,25 +23,26 @@ let level = 4, puzzle = makePuzzle(level), view;
 let solved = false;
 
 function celebrate(cubes) {
-  const message = document.createElement('span');
-  message.className = 'win-copy';
-  const title = document.createElement('strong');
-  title.textContent = 'You nailed it!';
-  const detail = document.createElement('span');
-  detail.textContent = 'Exactly ' + cubes + ' cubes.';
-  message.append(title, detail);
-
-  const award = document.createElement('strong');
-  award.className = 'win-award';
-  award.textContent = '+' + POINTS_PER_SOLVE + ' points';
-  const confetti = document.createElement('span');
-  confetti.className = 'win-confetti';
-  confetti.setAttribute('aria-hidden', 'true');
-  for (let piece = 0; piece < 12; piece++) {
-    confetti.append(document.createElement('i'));
+  feedback.textContent = '';
+  delete feedback.dataset.result;
+  winCount.textContent = String(cubes);
+  choices.hidden = true;
+  winPanel.hidden = false;
+  arena.classList.add('is-winner');
+  if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const confetti = document.createDocumentFragment();
+    for (let index = 0; index < 36; index++) {
+      const piece = document.createElement('i');
+      piece.style.setProperty('--x', ((index + 0.5) * 100 / 36) + '%');
+      piece.style.setProperty('--drift', Math.round(Math.random() * 90 - 45) + 'px');
+      piece.style.setProperty('--delay', Math.round(Math.random() * 400) + 'ms');
+      piece.style.setProperty('--duration', (1200 + Math.round(Math.random() * 550)) + 'ms');
+      piece.style.setProperty('--turn', Math.round(Math.random() * 500 - 250) + 'deg');
+      confetti.append(piece);
+    }
+    shower.replaceChildren(confetti);
   }
-  feedback.dataset.result = 'right';
-  feedback.replaceChildren(message, award, confetti);
+  nextButton.focus();
   void score.add();
 }
 
@@ -61,6 +68,10 @@ function presentPuzzle() {
   if (!view) return;
   view.setPuzzle(puzzle);
   solved = false;
+  winPanel.hidden = true;
+  choices.hidden = false;
+  arena.classList.remove('is-winner');
+  shower.replaceChildren();
   feedback.textContent = '';
   delete feedback.dataset.result;
   const answers = puzzle.choices.map(value => {
@@ -85,6 +96,11 @@ buttons.forEach(button => button.addEventListener('click', () => {
   newPuzzle();
 }));
 document.getElementById('new-btn').addEventListener('click', newPuzzle);
+nextButton.addEventListener('click', () => {
+  if (!solved) return;
+  newPuzzle();
+  board.focus();
+});
 document.getElementById('reset-cam-btn').addEventListener('click', () => {
   if (!view) return;
   view.reset();
